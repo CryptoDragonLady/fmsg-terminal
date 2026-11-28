@@ -45,6 +45,11 @@ By default, this client sets the CLI's server URL to `https://api.fmsg.ai` when 
 
 Clone this repository or download its source. The executable is not included: complete the CLI setup above separately.
 
+## Screenshot
+
+<img src="./fmsg-terminal-ss.jpg" alt="ScreenShot" width="50%" height="50%">
+
+
 ### Windows
 
 Double-click `Start-FMSG-Python.cmd`, or run it from a terminal in the project directory. On first run it creates `.venv` and installs the dependencies. It looks for a usable Python installation and can fall back to a Python bundled with Codex when available.
