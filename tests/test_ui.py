@@ -72,6 +72,10 @@ class TextualClientTests(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self):
         await self.context.__aexit__(None, None, None)
 
+    async def test_recipient_change_from_unmounted_input_is_ignored(self):
+        detached = Input()
+        self.app.on_recipients_changed(Input.Changed(detached, "@someone@example.com"))
+
     async def test_full_bodies_display_and_selecting_target_updates_composer(self):
         cards = self.app.query(MessageItem)
         self.assertEqual(len(cards), 2)

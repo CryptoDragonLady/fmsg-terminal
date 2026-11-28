@@ -8,11 +8,12 @@ import os
 from pathlib import Path
 import shutil
 import time
-from typing import Any
+from typing import Any, Optional
 
 from textual import on, work
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical
+from textual.css.query import NoMatches
 from textual.screen import ModalScreen
 from textual.widgets import Button, Footer, Input, ListItem, ListView, Select, Static, TextArea
 
@@ -80,7 +81,7 @@ class ThreadItem(ListItem):
         yield Static(f"{len(messages)} messages{partial}", markup=False, classes="thread-meta")
 
 
-class AttachmentScreen(ModalScreen[tuple[str, str] | None]):
+class AttachmentScreen(ModalScreen[Optional[tuple[str, str]]]):
     CSS = """
     AttachmentScreen { align: center middle; background: $background 70%; }
     #attachment-dialog { width: 76; max-width: 90%; height: auto; padding: 1 2; border: solid #4caa75; background: #14251d; }
@@ -640,7 +641,9 @@ class FmsgApp(App[None]):
 
     @on(Input.Changed, "#recipients")
     def on_recipients_changed(self, event: Input.Changed) -> None:
-        field = self.query_one("#recipients", Input)
+        field = event.input
+        if not field.is_mounted:
+            return
         if self.mode == "reply" and field.value != self._loaded_recipients:
             self._recipient_edited = True
             # A live event may have begun reloading the defaults just before
@@ -648,7 +651,11 @@ class FmsgApp(App[None]):
             target = self.records.get(self.reply_id or "", {})
             if not field.disabled and not self.sending and not (target.get("no_reply") or target.get("terminal")):
                 self.recipient_ready = bool(field.value.strip())
-                self.query_one("#send", Button).disabled = not self.recipient_ready
+                try:
+                    self.query_one("#send", Button).disabled = not self.recipient_ready
+                except NoMatches:
+                    # A queued change can arrive as the app is closing.
+                    return
 
     @work(group="send", exclusive=False, exit_on_error=False)
     async def send_worker(self) -> None:
